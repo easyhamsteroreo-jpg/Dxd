@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0d11">
+<title>POS-термінал (Несправний)</title>
+<style>
+*{box-sizing:border-box;-webkit-box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;touch-action:manipulation;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{background:#0b0d11;background:-webkit-radial-gradient(50% 30%,ellipse farthest-corner,#1e2229 0%,#090a0d 75%);background:radial-gradient(900px 620px at 50% 30%,#1e2229 0%,#090a0d 75%)}
+#stage{position:absolute;width:320px;height:466px;left:0;top:0;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-perspective:1200px;perspective:1200px}
+
+#flipbtn{position:absolute;left:96px;top:4px;width:128px;height:26px;border-radius:13px;border:0;color:#9aa0aa;font:600 11px -apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+ background:rgba(255,255,255,.06);-webkit-box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:pointer;z-index:10;outline:none;-webkit-appearance:none}
+#flipbtn:active{-webkit-transform:scale(.96);transform:scale(.96)}
+
+/* ===== Старый потёртый корпус ===== */
+#rot{position:absolute;left:10px;top:34px;width:300px;height:426px;-webkit-transition:-webkit-transform .7s cubic-bezier(.3,.7,.2,1);transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+#rot.flip{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+
+#term{position:absolute;left:0;top:0;width:300px;height:426px;border-radius:34px 34px 44px 44px;
+ background:#1b1d21;background:-webkit-linear-gradient(290deg,#292c32 0%,#1b1d21 48%,#121316 100%);background:linear-gradient(160deg,#292c32 0%,#1b1d21 48%,#121316 100%);
+ border:1px solid rgba(255,255,255,.05);
+ -webkit-box-shadow:0 36px 60px -12px rgba(0,0,0,.85),0 10px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -3px 8px rgba(0,0,0,.65);
+ box-shadow:0 36px 60px -12px rgba(0,0,0,.85),0 10px 20px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -3px 8px rgba(0,0,0,.65)}
+
+/* Потёртости и царапины на старом пластике */
+#scuffs{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:34px 34px 44px 44px;pointer-events:none;
+ background:
+  -webkit-radial-gradient(24% 18%,circle,rgba(255,255,255,.045) 0%,rgba(255,255,255,0) 28%),
+  -webkit-radial-gradient(82% 76%,circle,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 35%)}
+#scuffs:before{content:"";position:absolute;left:36px;top:176px;width:68px;height:1px;background:rgba(255,255,255,.08);-webkit-transform:rotate(-8deg);transform:rotate(-8deg)}
+#scuffs:after{content:"";position:absolute;right:34px;bottom:36px;width:54px;height:1px;background:rgba(0,0,0,.55);-webkit-transform:rotate(14deg);transform:rotate(14deg)}
+
+#slot{position:absolute;right:-2px;top:150px;width:5px;height:120px;border-radius:3px;background:#07080a}
+
+/* Выцветшая наклейка банка сверху */
+#brand{position:absolute;left:20px;top:13px;height:20px;line-height:20px}
+#brand b{display:inline-block;background:#2f4739;color:#9db3a6;padding:0 10px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:1.2px;border:1px solid rgba(255,255,255,.06)}
+
+#nfcmark{position:absolute;left:137px;top:10px;width:26px;height:24px;opacity:.25}
+
+/* Светодиоды — полностью мёртвые, не светятся */
+#leds{position:absolute;right:20px;top:18px;white-space:nowrap}
+.led{display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:#15171a;-webkit-box-shadow:inset 0 1px 2px #000;box-shadow:inset 0 1px 2px #000}
+.led+.led{margin-left:6px}
+
+/* ===== Старый тусклый дисплей ===== */
+#frame{position:absolute;left:28px;top:40px;width:244px;height:134px;border-radius:18px;background:#050608;padding:6px;
+ -webkit-box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 3px 8px #000;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 3px 8px #000}
+#lcd{position:relative;width:232px;height:122px;border-radius:11px;overflow:hidden;background:#8f9b8c;color:#1b221a;
+ -webkit-animation:lcdFlicker 4.5s infinite;animation:lcdFlicker 4.5s infinite}
+@-webkit-keyframes lcdFlicker{0%,94%,98%,100%{opacity:1}95%{opacity:.86}97%{opacity:.93}}
+@keyframes lcdFlicker{0%,94%,98%,100%{opacity:1}95%{opacity:.86}97%{opacity:.93}}
+
+/* Старый матричный оттенок LCD */
+#lcd.sk-oschad{background:#95a392;color:#182117}
+#lcd.sk-oschad .hd,#lcd.sk-oschad .boot,#lcd.sk-oschad .menu li.sel{background:#2d3b2c;color:#c9d6c6}
+
+#lcd.sk-mono{background:#242629;color:#b8bec7}
+#lcd.sk-mono .hd,#lcd.sk-mono .boot{background:#121315;color:#9da4ae}
+#lcd.sk-mono .menu li.sel{background:#7d848f;color:#121315}
+
+#lcd.sk-privat{background:#97a390;color:#1b2217}
+#lcd.sk-privat .hd,#lcd.sk-privat .boot,#lcd.sk-privat .menu li.sel{background:#34402d;color:#cfd9c8}
+
+#lcd.sk-alfa{background:#a39b9a;color:#221919}
+#lcd.sk-alfa .hd,#lcd.sk-alfa .boot,#lcd.sk-alfa .menu li.sel{background:#4a2b29;color:#dfd4d3}
+
+#lcd.sk-vtb{background:#939ca8;color:#161d29}
+#lcd.sk-vtb .hd,#lcd.sk-vtb .boot,#lcd.sk-vtb .menu li.sel{background:#263247;color:#cdd6e3}
+
+.hd{position:absolute;left:0;right:0;top:0;height:18px;line-height:18px;font-size:10px;font-weight:700;padding:0 8px;letter-spacing:.3px}
+.hd .clk{float:right;font-weight:500;opacity:.85}
+.net-off{display:inline-block;margin-left:5px;padding:0 4px;border-radius:3px;background:rgba(0,0,0,.28);font-size:8px;letter-spacing:.4px}
+.bd{position:absolute;left:0;right:0;top:18px;bottom:0;text-align:center;padding:4px 6px 0}
+.ttl{font-size:9px;font-weight:700;letter-spacing:1.2px;height:12px;line-height:12px;position:relative;opacity:.85}
+.ttl.l{text-align:left;padding-left:8px}
+.ttl .ar{position:absolute;right:8px;top:0;letter-spacing:2px}
+.lab{font-size:11px;margin-top:4px;opacity:.8}
+.amt{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:-.4px}
+.amt.sm{font-size:13px;margin-top:1px}
+.hint{position:absolute;left:0;right:0;bottom:4px;font-size:8.5px;opacity:.75}
+.t1{font-size:12px;font-weight:700;margin-top:4px}
+.t1.s{font-size:11px}
+.t2{font-size:9.5px;margin-top:3px;opacity:.8}
+.ln{font-size:9.5px;margin-top:2px;opacity:.85}
+
+.spin{width:24px;height:24px;margin:8px auto 0;border:3px solid rgba(0,0,0,.2);border-top-color:currentColor;border-radius:50%;-webkit-animation:sp 1.3s linear infinite;animation:sp 1.3s linear infinite}
+@-webkit-keyframes sp{to{-webkit-transform:rotate(360deg)}}
+@keyframes sp{to{transform:rotate(360deg)}}
+.shake{-webkit-animation:shk .35s;animation:shk .35s}
+@-webkit-keyframes shk{20%{-webkit-transform:translateX(-5px)}40%{-webkit-transform:translateX(5px)}60%{-webkit-transform:translateX(-4px)}80%{-webkit-transform:translateX(3px)}}
+@keyframes shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+.menu{list-style:none;margin:3px 0 0;padding:0}
+.menu li{height:17px;line-height:17px;margin:0 5px 2px;padding:0 7px;border-radius:4px;text-align:left;font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden}
+.menu li b{display:inline-block;width:14px;font-weight:700;opacity:.65}
+
+.boot{position:absolute;top:0;left:0;right:0;bottom:0;text-align:center}
+.boot .bl{margin-top:32px;font-size:23px;font-weight:700;letter-spacing:-.2px}
+.boot .bs{margin-top:5px;font-size:10px;opacity:.85}
+.boot .bar{position:absolute;left:44px;right:44px;bottom:20px;height:4px;border-radius:2px;background:rgba(0,0,0,.25);overflow:hidden}
+.boot .bar i{display:block;height:100%;width:0;background:currentColor;border-radius:2px;-webkit-animation:bar 2.2s linear forwards;animation:bar 2.2s linear forwards}
+@-webkit-keyframes bar{to{width:62%}}
+@keyframes bar{to{width:62%}}
+
+/* ===== Кнопки — не светятся, тусклые и потёртые ===== */
+.sk,.key{position:absolute;border:0;padding:0;font-family:inherit;outline:none;cursor:pointer;-webkit-appearance:none;-webkit-transition:-webkit-transform .08s;transition:transform .08s}
+.sk{top:184px;height:20px;width:62px;border-radius:10px;font-size:10px;font-weight:600;color:#626770;
+ background:#17191d;-webkit-box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 2px 0 #0b0c0e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 2px 0 #0b0c0e}
+.sk:active,.sk.dn{-webkit-transform:translateY(1px);transform:translateY(1px)}
+
+#pad{position:absolute;left:14px;top:212px;width:272px;height:186px}
+.key{width:62px;height:42px;border-radius:13px;color:#696e78;text-align:center;
+ background:#1d1f24;background:-webkit-linear-gradient(#23262c,#191b1f);background:linear-gradient(#23262c,#191b1f);
+ -webkit-box-shadow:0 3px 0 #0b0c0e,0 6px 8px -4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04);
+ box-shadow:0 3px 0 #0b0c0e,0 6px 8px -4px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04)}
+.key .n{position:absolute;left:0;right:0;top:5px;font-size:19px;line-height:20px;font-weight:600}
+.key .l{position:absolute;left:0;right:0;top:27px;font-size:7px;line-height:8px;font-style:normal;letter-spacing:1px;color:#4a4e57}
+.key.nl .n{top:10px}
+
+/* Цветные клавиши без подсветки — выцветший тёмный пластик */
+.key.red{background:#382224;background:-webkit-linear-gradient(#42282a,#2e1b1d);background:linear-gradient(#42282a,#2e1b1d);color:#7a5659;
+ -webkit-box-shadow:0 3px 0 #140b0c,inset 0 1px 0 rgba(255,255,255,.04);box-shadow:0 3px 0 #140b0c,inset 0 1px 0 rgba(255,255,255,.04)}
+.key.yel{background:#3a311f;background:-webkit-linear-gradient(#453a24,#302819);background:linear-gradient(#453a24,#302819);color:#7d6e50;
+ -webkit-box-shadow:0 3px 0 #17130b,inset 0 1px 0 rgba(255,255,255,.04);box-shadow:0 3px 0 #17130b,inset 0 1px 0 rgba(255,255,255,.04)}
+.key.grn{background:#1f342b;background:-webkit-linear-gradient(#264035,#192b23);background:linear-gradient(#264035,#192b23);color:#567869;
+ -webkit-box-shadow:0 3px 0 #0c1411,inset 0 1px 0 rgba(255,255,255,.04);box-shadow:0 3px 0 #0c1411,inset 0 1px 0 rgba(255,255,255,.04)}
+.key.grn .n{top:34px;font-size:20px}
+.key.red .n,.key.yel .n{top:10px;font-size:20px}
+.key:active,.key.dn{-webkit-transform:translateY(3px);transform:translateY(3px);-webkit-box-shadow:0 0 0 #000,inset 0 1px 4px rgba(0,0,0,.65);box-shadow:0 0 0 #000,inset 0 1px 4px rgba(0,0,0,.65)}
+
+#grille{position:absolute;left:112px;right:112px;bottom:22px;height:4px;border-radius:2px;background:rgba(0,0,0,.65)}
+#model{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:7px;letter-spacing:3px;color:#4e5259;font-weight:600}
+
+/* ===== Задняя крышка ===== */
+#rot.show-back #term{display:none}
+#rot.show-back #back{display:block}
+#back{position:absolute;top:0;left:0;width:300px;height:426px;display:none;-webkit-transform:rotateY(180deg);transform:rotateY(180deg);border-radius:34px 34px 44px 44px;text-align:center;
+ background:#141619;background:-webkit-linear-gradient(250deg,#23262c,#141619);background:linear-gradient(200deg,#23262c,#141619);border:1px solid rgba(255,255,255,.05);
+ -webkit-box-shadow:0 36px 60px -12px rgba(0,0,0,.85);box-shadow:0 36px 60px -12px rgba(0,0,0,.85)}
+#pwr{position:absolute;left:112px;top:168px;width:76px;height:76px;border-radius:50%;border:0;font-size:30px;color:#78808a;cursor:pointer;outline:none;-webkit-appearance:none;
+ background:#23362e;-webkit-box-shadow:0 4px 0 #0e1713,0 10px 18px rgba(0,0,0,.6);box-shadow:0 4px 0 #0e1713,0 10px 18px rgba(0,0,0,.6)}
+#back.off #pwr{background:#3b2022;color:#755255;-webkit-box-shadow:0 4px 0 #170c0d;box-shadow:0 4px 0 #170c0d}
+#pwr:active{-webkit-transform:translateY(3px);transform:translateY(3px)}
+#back .bl2{position:absolute;left:0;right:0;top:260px;font-size:9px;letter-spacing:2.5px;color:#5c616b;font-weight:600}
+#bmodel{position:absolute;left:0;right:0;bottom:22px;font-size:7px;letter-spacing:3px;color:#4e5259;font-weight:600}
+</style>
+</head>
+<body>
+<div id="stage">
+  <button id="flipbtn">⟲ Перевернути</button>
+  <div id="rot">
+    <div id="term">
+      <div id="scuffs"></div>
+      <div id="slot"></div>
+      <div id="brand"><b>ОЩАДБАНК</b></div>
+      <svg id="nfcmark" viewBox="0 0 26 24"><g fill="none" stroke="#6c727a" stroke-width="2.2" stroke-linecap="round"><path d="M6 17 Q9 12 6 7"/><path d="M11 20 Q17 12 11 4"/><path d="M16 23 Q25 12 16 1"/></g></svg>
+      <div id="leds"><span class="led"></span><span class="led"></span><span class="led"></span><span class="led"></span></div>
+      <div id="frame"><div id="lcd"></div></div>
+      <button class="sk" style="left:14px" data-k="F1">▲</button>
+      <button class="sk" style="left:84px" data-k="F2">▼</button>
+      <button class="sk" style="left:154px" data-k="F3">Чек</button>
+      <button class="sk" style="left:224px" data-k="F4">Меню</button>
+      <div id="pad"></div>
+      <div id="grille"></div>
+      <div id="model">OLD POS · OFFLINE</div>
+    </div>
+    <div id="back">
+      <button id="pwr" aria-label="Живлення">⏻</button>
+      <div class="bl2">ЖИВЛЕННЯ</div>
+      <div id="bmodel">OLD POS · OFFLINE</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+var lcd=document.getElementById('lcd'),stage=document.getElementById('stage');
+var state='BOOT',skin='oschad',sel=0,off=0,cents=0,timer=null,infoData=null,power=true;
+
+var T={
+ uk:{menu:'МЕНЮ (ОФЛАЙН)',pay:'ОПЛАТА',enterAmt:'Введіть суму',hAmt:'[OK] — далі · [✕] — меню',hMenu:'▲▼ вибір · [OK] — відкрити',
+  conn:'Пошук мережі…',wt:'Підключення до сервера банку…',
+  noNetTitle:'ПОМИЛКА ЗВ\'ЯЗКУ',noNet1:'Немає підключення до інтернету',noNet2:'Перевірте SIM / Wi-Fi · ERR 1005',
+  hDone:'[OK] — до меню',cancelled:'Операцію скасовано',
+  refund:'ПОВЕРНЕННЯ',rcpt:'ЧЕК',noOps:'Немає зв\'язку з базою',noOps2:'Сервер недоступний',
+  shift:'ЗВІРКА ПІДСУМКІВ',xrep:'КОРОТКИЙ ЗВІТ (X)',voidT:'ВІДМІНА',connecting:'Підключення до мережі…'},
+ ru:{menu:'МЕНЮ (ОФФЛАЙН)',pay:'ОПЛАТА',enterAmt:'Введите сумму',hAmt:'[OK] — далее · [✕] — меню',hMenu:'▲▼ выбор · [OK] — открыть',
+  conn:'Поиск сети…',wt:'Подключение к серверу банка…',
+  noNetTitle:'ОШИБКА СВЯЗИ',noNet1:'Нет подключения к интернету',noNet2:'Проверьте SIM / Wi-Fi · ERR 1005',
+  hDone:'[OK] — в меню',cancelled:'Операция отменена',
+  refund:'ВОЗВРАТ',rcpt:'ЧЕК',noOps:'Нет связи с базой',noOps2:'Сервер недоступен',
+  shift:'СВЕРКА ИТОГОВ',xrep:'КРАТКИЙ ОТЧЁТ (X)',voidT:'ОТМЕНА',connecting:'Подключение к сети…'}
+};
+
+var SKINS={
+ oschad:{lang:'uk',cur:'₴',tz:'local',brand:'Ощадбанк',menu:[['Оплата товару','pay'],['Повернення','refund'],['Відміна операції','void'],['Копія чека','copy'],['Короткий звіт (X)','xrep'],['Звірка підсумків','shift'],['Підключення до Монобанку','mono'],['Підключення до ПриватБанку','privat']]},
+ mono:  {lang:'uk',cur:'₴',tz:'local',brand:'monobank',menu:[['Оплата','pay'],['Підключення до ПриватБанку','privat'],['Підключення до Ощадбанку','oschad'],['Закриття зміни','shift']]},
+ privat:{lang:'uk',cur:'₴',tz:'local',brand:'ПриватБанк',menu:[['Оплата','pay'],['Повернення','refund'],['Підключення до Монобанку','mono'],['Підключення до Ощадбанку','oschad'],['Закриття зміни','shift']]},
+ alfa:  {lang:'ru',cur:'₽',tz:'msk',brand:'Альфа-Банк',menu:[['Оплата','pay'],['Возврат','refund'],['Подключение к ВТБ Банку','vtb'],['Окончание смены','shift']]},
+ vtb:   {lang:'ru',cur:'₽',tz:'msk',brand:'ВТБ Банк',menu:[['Оплата','pay'],['Возврат','refund'],['Подключение к Альфа-Банку','alfa'],['Закрытие смены','shift']]}
+};
+
+var actx=null;
+function beep(f,d,delay,type){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+    if(!actx)actx=new AC();
+    if(actx.state==='suspended'&&actx.resume)actx.resume();
+    var t=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'sawtooth';o.frequency.value=f;g.gain.value=0.03;
+    o.connect(g);g.connect(actx.destination);
+    if(o.start)o.start(t);else o.noteOn(t);
+    if(o.stop)o.stop(t+d);else o.noteOff(t+d);
+  }catch(e){}
+}
+
+function fmt(c){
+  var s=(c/100).toFixed(2).split('.');
+  return s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0')+','+s[1];
+}
+function cur(){return SKINS[skin].cur;}
+function isDigit(k){return typeof k==='string'&&k.length===1&&k>='0'&&k<='9';}
+function p2(n){return (n<10?'0':'')+n;}
+function nowDate(){
+  var d=new Date();
+  if(SKINS[skin].tz==='msk'){
+    var utc=d.getTime()+(d.getTimezoneOffset()*60000);
+    return new Date(utc+3*3600000);
+  }
+  return d;
+}
+function hhmm(d){d=d||nowDate();return p2(d.getHours())+':'+p2(d.getMinutes());}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+
+var ICON_NONET='<svg width="38" height="36" viewBox="0 0 40 38"><path d="M5 14 Q20 3 35 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="M10 20 Q20 12 30 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/><circle cx="20" cy="28" r="2.6" fill="currentColor"/><line x1="7" y1="6" x2="33" y2="32" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+
+function render(){
+  if(!power){lcd.className='';lcd.style.background='#08090b';lcd.innerHTML='';return;}
+  lcd.style.background='';
+  var sk=SKINS[skin],t=T[sk.lang],b='',full='',cSym=cur();
+  var amtSm='<div class="amt sm">'+fmt(cents)+' '+cSym+'</div>';
+  lcd.className='sk-'+skin;
+
+  switch(state){
+    case 'BOOT':
+      full='<div class="boot"><div class="bl">'+sk.brand+'</div><div class="bs">'+t.connecting+'</div><div class="bar"><i></i></div></div>';
+      break;
+    case 'MENU':
+      var n=sk.menu.length,vis=4,li='';
+      if(sel<off)off=sel; if(sel>=off+vis)off=sel-vis+1; if(off<0)off=0;
+      for(var i=off;i<off+vis&&i<n;i++)li+='<li'+(i===sel?' class="sel"':'')+'><b>'+(i+1)+'</b>'+sk.menu[i][0]+'</li>';
+      b='<div class="ttl l">'+t.menu+'<span class="ar">'+(off>0?'▲':'')+' '+(off+vis<n?'▼':'')+'</span></div><ul class="menu">'+li+'</ul><div class="hint">'+t.hMenu+'</div>';
+      break;
+    case 'AMOUNT':
+      b='<div class="ttl">'+t.pay+'</div><div class="lab">'+t.enterAmt+'</div><div class="amt" id="amt">'+fmt(cents)+' '+cSym+'</div><div class="hint">'+t.hAmt+'</div>';
+      break;
+    case 'CONNECT':
+      b='<div class="ttl">'+t.pay+'</div>'+amtSm+'<div class="spin"></div><div class="t1 s">'+t.conn+'</div><div class="t2">'+t.wt+'</div>';
+      break;
+    case 'NONET':
+      b='<div style="margin-top:3px">'+ICON_NONET+'</div><div class="t1">'+t.noNet1+'</div><div class="ln">'+t.noNet2+'</div><div class="hint">'+t.hDone+'</div>';
+      break;
+    case 'INFO':
+      b='<div class="ttl">'+infoData.title+'</div><div class="t1 s" style="margin-top:10px">'+infoData.head+'</div>';
+      for(var q=0;q<infoData.lines.length;q++)b+='<div class="ln">'+infoData.lines[q]+'</div>';
+      break;
+  }
+  lcd.innerHTML=full||('<div class="hd"><span>'+sk.brand+'<span class="net-off">NO NET</span></span><span class="clk">'+hhmm()+'</span></div><div class="bd">'+b+'</div>');
+}
+setInterval(function(){var e=lcd.querySelector('.clk');if(e)e.textContent=hhmm();},10000);
+
+function go(s){
+  clearTimeout(timer);state=s;render();
+  if(s==='BOOT'){
+    beep(420,.14,0,'sawtooth');
+    timer=setTimeout(function(){
+      var t=T[SKINS[skin].lang];
+      info(t.noNetTitle,t.noNet1,[t.noNet2],2600);
+    },2200);
+  }else if(s==='CONNECT'){
+    timer=setTimeout(function(){go('NONET');},2200);
+  }else if(s==='NONET'){
+    beep(190,.35,0,'sawtooth');
+    beep(150,.45,.4,'sawtooth');
+    timer=setTimeout(toMenu,6000);
+  }
+}
+function toMenu(){clearTimeout(timer);cents=0;state='MENU';render();}
+function info(title,head,lines,ms){
+  clearTimeout(timer);
+  infoData={title:title,head:head,lines:lines};
+  state='INFO';render();
+  timer=setTimeout(toMenu,ms||2800);
+}
+function connectTo(name){
+  var t=T[SKINS[skin].lang];
+  info(SKINS[name].brand,t.noNet1,[t.noNet2],2600);
+}
+
+function activate(){
+  var sk=SKINS[skin],t=T[sk.lang],a=sk.menu[sel][1];
+  if(a==='pay'){cents=0;go('AMOUNT');}
+  else if(a==='refund')info(t.refund,t.noNet1,[t.noNet2],2600);
+  else if(a==='void')info(t.voidT,t.noNet1,[t.noNet2],2600);
+  else if(a==='copy')info(t.rcpt,t.noOps,[t.noOps2],2400);
+  else if(a==='xrep')info(t.xrep,t.noNet1,[t.noNet2],2600);
+  else if(a==='shift')info(t.shift,t.noNet1,[t.noNet2],2600);
+  else connectTo(a);
+}
+
+function press(k){
+  var sk=SKINS[skin],t=T[sk.lang];
+  if(!power||state==='BOOT'||state==='CONNECT')return;
+  beep(620,.03,'square');
+
+  if(k==='F4'){if(state!=='MENU')toMenu();return;}
+  if(k==='F3'||k==='#'){info(t.rcpt,t.noOps,[t.noOps2],2200);return;}
+  if(k==='F1'||k==='F2'){
+    if(state==='MENU'){var n=sk.menu.length;sel=(sel+(k==='F1'?-1:1)+n)%n;render();}
+    return;
+  }
+  if(k==='cancel'){
+    if(state==='MENU')return;
+    if(state==='NONET'||state==='INFO'){toMenu();return;}
+    cents=0;info(t.pay,t.cancelled,[],1400);return;
+  }
+  if(k==='clear'){
+    if(state==='AMOUNT'){cents=Math.floor(cents/10);render();}
+    else if(state==='NONET'||state==='INFO'){toMenu();}
+    return;
+  }
+  if(k==='enter'){
+    if(state==='MENU')activate();
+    else if(state==='AMOUNT'){
+      if(cents>0)go('CONNECT');
+      else{shake(document.getElementById('amt'));beep(210,.2);}
+    }else if(state==='NONET'||state==='INFO'){toMenu();}
+    return;
+  }
+  if(isDigit(k)){
+    if(state==='MENU'){
+      var num=parseInt(k,10);
+      if(num>=1&&num<=sk.menu.length){sel=num-1;render();activate();}
+    }else if(state==='AMOUNT'){
+      if(cents<100000000){cents=cents*10+parseInt(k,10);render();}
+    }
+  }
+}
+
+/* Клавиатура на экране (без подсветки) */
+var pad=document.getElementById('pad');
+function addKey(html,c,r,cls,k,rows){
+  var b=document.createElement('button');
+  b.className='key'+(cls?' '+cls:'');
+  b.innerHTML=html;
+  b.style.left=(c*70)+'px';b.style.top=(r*48)+'px';
+  if(rows)b.style.height=(42+48*(rows-1))+'px';
+  b.setAttribute('data-k',k);
+  pad.appendChild(b);
+}
+var LET={'2':'ABC','3':'DEF','4':'GHI','5':'JKL','6':'MNO','7':'PQRS','8':'TUV','9':'WXYZ'};
+var grid=[['1','2','3'],['4','5','6'],['7','8','9'],['*','0','#']];
+for(var r=0;r<4;r++)for(var c=0;c<3;c++){
+  var ch=grid[r][c],l=LET[ch]||'';
+  addKey('<span class="n">'+ch+'</span>'+(l?'<i class="l">'+l+'</i>':''),c,r,l?'':'nl',ch);
+}
+addKey('<span class="n">✕</span>',3,0,'red','cancel');
+addKey('<span class="n">←</span>',3,1,'yel','clear');
+addKey('<span class="n">OK</span>',3,2,'grn','enter',2);
+
+document.getElementById('term').addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-k')))t=t.parentNode;
+  if(t&&t.getAttribute&&t.getAttribute('data-k'))press(t.getAttribute('data-k'));
+});
+
+document.addEventListener('keydown',function(e){
+  var k=null;
+  if(isDigit(e.key))k=e.key;
+  else if(e.key==='Enter')k='enter';
+  else if(e.key==='Escape')k='cancel';
+  else if(e.key==='Backspace'){k='clear';e.preventDefault();}
+  else if(e.key==='ArrowUp'){k='F1';e.preventDefault();}
+  else if(e.key==='ArrowDown'){k='F2';e.preventDefault();}
+  else if(e.key==='*'||e.key==='#')k=e.key;
+  if(k===null)return;
+  var el=document.querySelector('[data-k="'+k+'"]');
+  if(el){el.classList.add('dn');setTimeout(function(){el.classList.remove('dn');},120);}
+  press(k);
+});
+
+function fit(){
+  var w=document.documentElement.clientWidth||window.innerWidth;
+  var h=document.documentElement.clientHeight||window.innerHeight;
+  var s=Math.min(w/320,h/466);
+  if(s>2.2)s=2.2;
+  var tr='scale('+s+')';
+  stage.style.webkitTransform=tr;stage.style.transform=tr;
+  stage.style.left=Math.max(0,(w-320*s)/2)+'px';
+  stage.style.top=Math.max(0,(h-466*s)/2)+'px';
+}
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){setTimeout(fit,200);});
+
+var rot=document.getElementById('rot'),back=document.getElementById('back'),isFlipped=false,flipTimer=null;
+document.getElementById('flipbtn').addEventListener('click',function(){
+  isFlipped=!isFlipped;
+  clearTimeout(flipTimer);
+  if(isFlipped)rot.classList.add('flip');
+  else rot.classList.remove('flip');
+  flipTimer=setTimeout(function(){
+    if(isFlipped)rot.classList.add('show-back');
+    else rot.classList.remove('show-back');
+  },340);
+});
+
+document.getElementById('pwr').addEventListener('click',function(){if(power)powerOff();else{power=true;back.className='';go('BOOT');}});
+function powerOff(){clearTimeout(timer);power=false;state='OFF';render();back.className='off';}
+fit();
+go('BOOT');
+})();
+</script>
+</body>
+</html>
